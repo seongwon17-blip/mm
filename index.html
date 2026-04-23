@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>아비쥬의원 분당점 · 진료 분석</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ════════ LANDING SCREEN ════════ -->
+<div id="screen-land">
+  <div class="land-card">
+
+    <div class="land-header">
+      <div class="land-logo">
+        <span class="land-logo-icon">🏥</span>
+        <span class="land-logo-text">아비쥬의원 분당점</span>
+      </div>
+      <div class="land-title">진료 <span>건당 금액</span><br>분석 시스템</div>
+      <div class="land-sub" style="margin-top:8px">패키지·회원권의 1회 단가를 자동 계산합니다<br>CSV 또는 Excel 파일을 올리면 바로 확인할 수 있어요</div>
+    </div>
+
+    <!-- hidden file input -->
+    <input type="file" id="csvInput" accept=".csv,.xlsx,.xls" onchange="onFile(this)" style="display:none">
+
+    <!-- FILE INFO (shown after file selected) -->
+    <div class="dz-file-info" id="fileInfo">
+      <span class="dz-fi-icon">📄</span>
+      <div>
+        <div class="dz-fn" id="fileName">—</div>
+        <div class="dz-fc" id="fileCount">—</div>
+      </div>
+    </div>
+
+    <!-- DROP ZONE -->
+    <div class="dropzone" id="dropzone"
+      ondragover="onDrag(event,true)" ondragleave="onDrag(event,false)" ondrop="onDrop(event)"
+      onclick="document.getElementById('csvInput').click()">
+      <div class="dz-icon">📋</div>
+      <div class="dz-title">진료 할일 통계</div>
+      <div class="dz-sub">CSV 또는 Excel(.xlsx) · 파일을 여기로 드래그하거나</div>
+      <label class="dz-filebtn" for="csvInput" onclick="event.stopPropagation()">파일 선택하기</label>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+      분석 시작하기  →
+    </button>
+
+    <div class="land-pills">
+      <div class="pill"><span>✅</span> 라이브러리 내장 (업로드 불필요)</div>
+      <div class="pill"><span>📊</span> CSV · Excel 모두 지원</div>
+      <div class="pill"><span>🔒</span> 데이터 외부 전송 없음</div>
+      <div class="pill"><span>⚡</span> 10원 미만 자동 절사</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ DASHBOARD SCREEN ════════ -->
+<div id="screen-dash">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-logo">🏥 아비쥬의원 분당점</div>
+    <div class="tb-sep"></div>
+    <div class="tb-date" id="topDate">—</div>
+    <div class="tb-r">
+      <div class="tb-badge" id="bdgT">— 건</div>
+      <div class="tb-badge g" id="bdgM">매칭 — 건</div>
+      <button class="tb-reup" onclick="goLanding()">↩ 다시 업로드</button>
+    </div>
+  </div>
+
+  <div class="dash-body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-head">원장님</div>
+      <div id="docList"></div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="tabs">
+        <button class="tab on" onclick="goTab('tbl',this)">📋 진료 목록</button>
+        <button class="tab" onclick="goTab('ins',this)">📊 인사이트</button>
+      </div>
+
+      <!-- TABLE TAB -->
+      <div id="tab-tbl">
+        <div class="stats" id="stats"></div>
+        <div class="fbar">
+          <input class="srch" type="text" placeholder="환자명·시술명·간호사 검색…" id="q" oninput="render()">
+          <button class="fb" id="btnNomatch" onclick="tog('nomatch')">⚠ 미매칭만</button>
+          <span class="fcnt" id="cnt"></span>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr>
+              <th onclick="srt('time')">시간</th>
+              <th onclick="srt('doc_perf')">원장님</th>
+              <th onclick="srt('patient')">환자</th>
+              <th onclick="srt('item_name')">시술명</th>
+              <th>관리·간호</th>
+              <th onclick="srt('per_session')" style="text-align:right">1회 금액</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="empty hidden" id="empty">표시할 데이터가 없습니다</div>
+        </div>
+      </div>
+
+      <!-- INSIGHT TAB -->
+      <div id="tab-ins" class="hidden">
+        <div class="insight-wrap" id="insWrap"></div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /dash-body -->
+</div><!-- /screen-dash -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
